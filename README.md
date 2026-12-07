@@ -10,23 +10,26 @@ GymShop es una aplicación web de e-commerce completa para la venta de productos
 
 ### Frontend
 
-- **React 18** con **TypeScript**
-- **Vite** como bundler
-- **React Router** para navegación
+- **React 19** con **TypeScript**
+- **Vite 7** como bundler
+- **React Router v7** para navegación
 - **TanStack Query** (React Query) para gestión de estado servidor
 - **Zustand** para gestión de estado cliente
-- **TailwindCSS** para estilos
+- **TailwindCSS v4** para estilos
+- **React Hook Form + Zod** para formularios y validaciones
 - **React Icons** para iconografía
 - **React Hot Toast** para notificaciones
 - **Axios** para peticiones HTTP
+- **Vitest + React Testing Library + Playwright** para tests unitarios y E2E
 
 ### Backend
 
 - **Node.js** con **TypeScript**
-- **Express** como framework de servidor
-- **Supabase** como base de datos (PostgreSQL)
-- **JWT** para autenticación
-- **Cors, Dotenv, Express-Validator**
+- **Express 4** como framework de servidor
+- **Supabase** (PostgreSQL, Auth y Storage)
+- **Mercado Pago SDK v2** para pagos con Checkout Pro y Webhooks
+- **Multer, Cors, Dotenv**
+- **Vitest + Supertest** para tests unitarios y de integración
 
 ## Requisitos Previos
 
@@ -61,86 +64,74 @@ pnpm install
 cd ..
 ```
 
+## Deploy en Producción
+
+- **Frontend (Vercel):** https://gymshop-alpha.vercel.app
+- **Backend (Render):** https://gymshop-backend.onrender.com/api/health
+
+## Documentación del Proyecto
+
+- **Documentación de la API REST:** [API.md](./API.md)
+- **Arquitectura, Modelo de Datos y Gestión Ágil:** [docs.md](./docs.md)
+- **Propuesta y Alcance:** [proposal.md](./proposal.md)
+- **Evidencia de Tests Automatizados:** [EVIDENCIA_TESTS.md](./EVIDENCIA_TESTS.md)
+
 ## Configuración de Variables de Entorno
 
-### Frontend
+Cada carpeta incluye un archivo `.env.example` listo para copiar como `.env`.
 
-Crea un archivo `.env` en la carpeta `frontend/` con:
+### Frontend (`frontend/.env`)
 
 ```env
+VITE_SUPABASE_URL=https://xxxxxxxxxxxx.supabase.co
+VITE_SUPABASE_ANON_KEY=tu-anon-public-key
 VITE_API_URL=http://localhost:3000/api
-VITE_SUPABASE_URL=tu_url_de_supabase
-VITE_SUPABASE_ANON_KEY=tu_clave_anónima_de_supabase
+VITE_FRONTEND_URL=http://localhost:5173
 ```
 
-### Backend
-
-Crea un archivo `.env` en la carpeta `backend` con:
+### Backend (`backend/.env`)
 
 ```env
 PORT=3000
 NODE_ENV=development
-SUPABASE_URL=tu_url_de_supabase
-SUPABASE_KEY=tu_clave_de_servicio_de_supabase
-SUPABASE_SERVICE_KEY=tu_clave_de_servicio_de_supabase
+FRONTEND_URL=http://localhost:5173
+SUPABASE_URL=https://xxxxxxxxxxxx.supabase.co
+SUPABASE_KEY=tu-anon-public-key
+SUPABASE_SERVICE_KEY=tu-service-role-key
+MERCADOPAGO_ACCESS_TOKEN=tu-access-token-de-prueba
+MP_WEBHOOK_URL=https://tu-dominio-publico.com/api/orders/webhook
 ```
 
-## Instrucciones de Ejecución (Setup de Presentación)
+## Instrucciones de Ejecución Local
 
-Para que el sistema funcione completamente (incluyendo el celular y la integración de Mercado Pago), se deben ejecutar **4 terminales simultáneamente**:
+1. **Instalar dependencias** (en `backend/` y `frontend/`):
+   ```bash
+   npm --prefix backend install
+   npm --prefix frontend install
+   ```
+2. **Levantar Backend** (puerto `3000`):
+   ```bash
+   npm --prefix backend run dev
+   ```
+3. **Levantar Frontend** (puerto `5173`):
+   ```bash
+   npm --prefix frontend run dev
+   ```
 
-### 📦 1. Servidor Backend
+## Ejecución de Tests Automatizados
 
-Vaya a la carpeta `backend/` y ejecute:
-
-```bash
-pnpm run dev
-```
-
-_Mantiene la lógica de negocio y conexión a base de datos (Puerto 3000)._
-
-### 🎨 2. Cliente Frontend
-
-Vaya a la carpeta `frontend/` y ejecute:
-
-```bash
-pnpm run dev
-```
-
-_Lanza la interfaz de usuario (Puerto 5173)._
-
-### 🌐 3. Túnel Frontend (ngrok)
-
-Ejecute en cualquier terminal:
-
-```bash
-ngrok http 5173
-```
-
-_Provee una URL HTTPS pública (ej: `https://rebbeca...`) para entrar desde el celular._
-
-### 🔗 4. Túnel Backend (localtunnel)
-
-Ejecute en cualquier terminal:
-
-```bash
-npx localtunnel --port 3000 --subdomain gymshop-backend-fran
-```
-
-_Permite que Mercado Pago envíe notificaciones (Webhooks) a tu computadora local._
-
-> [!TIP]
-> **Comando de Auto-Reinicio para Localtunnel:**
-> Si localtunnel se corta, usa este bucle para que se reinicie solo:
-> `while true; do npx localtunnel --port 3000 --subdomain gymshop-backend-fran; sleep 2; done`
-
----
-
-### 📱 Configuración para Pruebas en Celular
-
-1. Asegúrate de que los archivos `.env` tengan las URLs de los túneles actuales.
-2. Abre la URL del backend (`https://gymshop-backend-fran.loca.lt`) en el celular primero y haz clic en **"Click to Continue"**.
-3. Abre la URL de ngrok y navega normalmente.
+- **Backend (unitarios + integración):**
+  ```bash
+  npm --prefix backend test
+  ```
+- **Frontend (tests unitarios de componentes):**
+  ```bash
+  npm --prefix frontend run test:unit
+  ```
+- **Frontend (test End-to-End con Playwright):**
+  ```bash
+  npm --prefix frontend run test:e2e
+  ```
 
 ## Estructura del Proyecto
 
@@ -166,10 +157,13 @@ gymshop/
 │   │   ├── store/        # Store global (Zustand)
 │   │   ├── supabase/     # Configuración de Supabase
 │   │   └── main.tsx      # Punto de entrada
+│   ├── tests/            # Tests unitarios (Vitest) y E2E (Playwright)
 │   ├── public/           # Archivos públicos
 │   ├── index.html
 │   ├── package.json
 │   ├── vite.config.ts
+│   ├── vitest.config.ts
+│   ├── playwright.config.ts
 │   └── tsconfig.json
 │
 ├── backend/              # Código fuente del backend
@@ -180,64 +174,59 @@ gymshop/
 │   │   ├── repositories/ # Acceso a datos (patrón Repository)
 │   │   ├── routes/       # Definición de rutas
 │   │   ├── services/     # Lógica de negocio
+│   │   ├── utils/        # Utilidades
 │   │   ├── app.ts        # Configuración de Express
 │   │   └── index.ts      # Punto de entrada
+│   ├── tests/            # Tests unitarios e integración (Vitest + Supertest)
+│   ├── vitest.config.ts
 │   └── package.json
 │
+├── API.md                # Documentación de la API REST
+├── docs.md               # Arquitectura, modelo de datos y gestión ágil
+├── proposal.md           # Propuesta y alcance del TP
+├── EVIDENCIA_TESTS.md    # Evidencia de ejecución de tests
 ├── .gitignore
 └── README.md
 ```
 
 ## Endpoints de la API
 
-### Autenticación
+Consulta la especificación completa con ejemplos, autenticación y códigos HTTP en [API.md](./API.md).
 
-- `POST /api/auth/register` - Registro de usuario
-- `POST /api/auth/login` - Inicio de sesión
-- `GET /api/auth/verify` - Verificar token
+### Salud y Autenticación
+- `GET /api/health` - Estado del servidor
+- `GET /api/auth/verify` - Verificar token JWT
 
-### Usuarios
-
+### Usuarios y Direcciones
+- `GET /api/users/profile` - Perfil del usuario autenticado
 - `GET /api/users` - Listar usuarios (admin)
 - `GET /api/users/:id` - Obtener usuario por ID
 - `PUT /api/users/:id` - Actualizar usuario
+- `DELETE /api/users/delete-account/:id` - Eliminar cuenta propia
 - `DELETE /api/users/:id` - Eliminar usuario (admin)
 - `PUT /api/users/:userId/role` - Cambiar rol (admin)
+- `GET/POST/PUT/DELETE /api/users/:userId/addresses` - CRUD de direcciones
 
-### Productos
-
+### Productos, Variantes e Imágenes
 - `GET /api/products` - Listar productos con paginación
 - `GET /api/products/slug/:slug` - Obtener producto por slug
 - `GET /api/products/search?q=query` - Buscar productos
 - `GET /api/products/filter?category=id&brand=name` - Filtrar productos
 - `GET /api/products/featured` - Productos destacados
-- `POST /api/products` - Crear producto (admin)
-- `GET /api/products/:id` - Obtener producto por ID (admin)
-- `PUT /api/products/:id` - Actualizar producto (admin)
-- `DELETE /api/products/:id` - Eliminar producto (admin)
+- `POST/GET/PUT/DELETE /api/products/:id` - Gestión de productos (admin)
+- `GET/POST/PUT/DELETE /api/products/:productId/variants` - CRUD de variantes
+- `POST/DELETE /api/upload/product-image` - Subida/borrado de imágenes en Supabase Storage (admin)
 
-### Variantes
-
-- `GET /api/products/:productId/variants` - Listar variantes de producto
-- `GET /api/products/:productId/variants/:id` - Obtener variante
-- `POST /api/products/:productId/variants` - Crear variante (admin)
-- `PUT /api/products/:productId/variants/:id` - Actualizar variante (admin)
-- `DELETE /api/products/:productId/variants/:id` - Eliminar variante (admin)
-
-### Direcciones
-
-- `GET /api/users/:userId/addresses` - Listar direcciones
-- `GET /api/users/:userId/addresses/:id` - Obtener dirección
-- `POST /api/users/:userId/addresses` - Crear dirección
-- `PUT /api/users/:userId/addresses/:id` - Actualizar dirección
-- `DELETE /api/users/:userId/addresses/:id` - Eliminar dirección
-
-### Órdenes
-
-- `POST /api/orders` - Crear orden
-- `GET /api/users/:userId/orders` - Órdenes del usuario
+### Órdenes y Mercado Pago
+- `GET /api/orders` - Listar todas las órdenes (admin)
+- `GET /api/orders/user/:userId` - Órdenes de un usuario
 - `GET /api/orders/:id` - Detalle de orden
+- `POST /api/orders` - Crear orden manual
+- `POST /api/orders/preference` - Crear preferencia de pago en Mercado Pago
+- `POST /api/orders/webhook` - Webhook de notificaciones de Mercado Pago
+- `GET /api/orders/verify-payment/:paymentId` - Verificación de pago al retornar del checkout
 - `PUT /api/orders/:id/status` - Actualizar estado (admin)
+- `PUT /api/orders/:id/cancel` - Cancelar orden y restaurar stock
 
 ## Autores
 
