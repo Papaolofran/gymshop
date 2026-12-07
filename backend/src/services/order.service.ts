@@ -3,7 +3,7 @@ import { VariantRepository } from '../repositories/variant.repository.js';
 import { AddressRepository } from '../repositories/address.repository.js';
 import { UserRepository } from '../repositories/user.repository.js';
 import { ApiError } from '../middlewares/errorHandler.js';
-import { supabase } from '../config/database.js';
+import { supabaseAdmin } from '../config/database.js';
 import { MercadoPagoConfig, Preference, Payment } from 'mercadopago';
 
 // Configurar SDK de MercadoPago
@@ -285,7 +285,7 @@ export class OrderService {
     try {
        // --- CONTROL DE DUPLICADOS PERSISTENTE (Solución Real) ---
        // Verificamos en la BD si existe una orden con este pago
-       const { data: existingOrder } = await supabase
+       const { data: existingOrder } = await supabaseAdmin
          .from('orders')
          .select('id, state')
          .eq('payment_id', paymentId)

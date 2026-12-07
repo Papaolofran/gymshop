@@ -1,24 +1,24 @@
 import type { Response } from 'express';
 import type { AuthRequest } from '../middlewares/auth.js';
 import { UserService } from '../services/user.service.js';
-import { ApiError } from '../middlewares/errorHandler.js';
+import { ApiError, asyncHandler } from '../middlewares/errorHandler.js';
 
 // Controller: Capa que recibe peticiones HTTP
 // Extrae datos de la request y llama al service correspondiente
 const userService = new UserService();
 
 // GET /api/users - Listar todos los usuarios (solo admin)
-export const getAllUsers = async (req: AuthRequest, res: Response) => {
+export const getAllUsers = asyncHandler<AuthRequest>(async (req, res) => {
   const users = await userService.getAllUsers();
 
   res.json({
     success: true,
     data: users
   });
-};
+});
 
 // GET /api/users/profile - Obtener perfil del usuario autenticado
-export const getUserProfile = async (req: AuthRequest, res: Response) => {
+export const getUserProfile = asyncHandler<AuthRequest>(async (req, res) => {
   if (!req.user) {
     throw new ApiError(401, 'Usuario no autenticado');
   }
@@ -29,10 +29,10 @@ export const getUserProfile = async (req: AuthRequest, res: Response) => {
     success: true,
     data: user
   });
-};
+});
 
 // GET /api/users/:id - Obtener un usuario por ID
-export const getUserById = async (req: AuthRequest, res: Response) => {
+export const getUserById = asyncHandler<AuthRequest>(async (req, res) => {
   const { id } = req.params;
 
   const user = await userService.getUserById(id);
@@ -41,10 +41,10 @@ export const getUserById = async (req: AuthRequest, res: Response) => {
     success: true,
     data: user
   });
-};
+});
 
 // PUT /api/users/:id - Actualizar datos del usuario
-export const updateUser = async (req: AuthRequest, res: Response) => {
+export const updateUser = asyncHandler<AuthRequest>(async (req, res) => {
   const { id } = req.params;
   const { fullName, phone, email } = req.body;
 
@@ -63,11 +63,11 @@ export const updateUser = async (req: AuthRequest, res: Response) => {
     message: 'Usuario actualizado correctamente',
     data: updatedUser
   });
-};
+});
 
 // DELETE /api/users/:id - Eliminar usuario (admin)
 // DELETE /api/users/delete-account/:id - Eliminar cuenta propia (usuario)
-export const deleteUser = async (req: AuthRequest, res: Response) => {
+export const deleteUser = asyncHandler<AuthRequest>(async (req, res) => {
   const { id } = req.params;
   const isSelfDelete = req.path.includes('/delete-account/');
   
@@ -124,10 +124,10 @@ export const deleteUser = async (req: AuthRequest, res: Response) => {
     // Si es otro tipo de error, lo propagamos
     throw error;
   }
-};
+});
 
 // PUT /api/users/:userId/role - Cambiar rol del usuario (solo admin)
-export const updateUserRole = async (req: AuthRequest, res: Response) => {
+export const updateUserRole = asyncHandler<AuthRequest>(async (req, res) => {
   const { userId } = req.params;
   const { role } = req.body;
 
@@ -142,4 +142,4 @@ export const updateUserRole = async (req: AuthRequest, res: Response) => {
     message: result.message,
     data: { role: result.role }
   });
-};
+});

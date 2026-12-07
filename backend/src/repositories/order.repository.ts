@@ -1,11 +1,11 @@
-import { supabase } from '../config/database.js';
+import { supabaseAdmin } from '../config/database.js';
 
 // Repository: Capa de acceso a datos para órdenes
 // Gestiona tanto órdenes como items de orden
 export class OrderRepository {
   // Obtener todas las órdenes (admin)
   async findAll() {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('orders')
       .select(`
         *,
@@ -27,7 +27,7 @@ export class OrderRepository {
 
   // Obtener órdenes de un usuario
   async findByUserId(userId: string) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('orders')
       .select(`
         *,
@@ -49,7 +49,7 @@ export class OrderRepository {
 
   // Obtener una orden específica
   async findById(id: number) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('orders')
       .select(`
         *,
@@ -80,7 +80,7 @@ export class OrderRepository {
     payment_id?: string;
     address_data?: any;
   }) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('orders')
       .insert(orderData)
       .select()
@@ -92,7 +92,7 @@ export class OrderRepository {
 
   // Actualizar estado de orden
   async updateStatus(id: number, state: string) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('orders')
       .update({ state })
       .eq('id', id)
@@ -110,7 +110,7 @@ export class OrderRepository {
     quantity: number;
     price: number;
   }>) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('order_items')
       .insert(items)
       .select();
@@ -121,7 +121,7 @@ export class OrderRepository {
 
   // Obtener items de una orden
   async findItemsByOrderId(orderId: number) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('order_items')
       .select(`
         *,

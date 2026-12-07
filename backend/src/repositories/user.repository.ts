@@ -1,4 +1,4 @@
-import { supabase } from '../config/database.js';
+import { supabaseAdmin } from '../config/database.js';
 
 // Repository: Capa de acceso a datos
 // Solo ejecuta consultas a la base de datos, sin lógica de negocio
@@ -6,7 +6,7 @@ export class UserRepository {
   // Obtener todos los usuarios con sus roles
   async findAll() {
     // Obtener todos los usuarios
-    const { data: users, error: usersError } = await supabase
+    const { data: users, error: usersError } = await supabaseAdmin
       .from('users')
       .select('*')
       .order('created_at', { ascending: false });
@@ -14,7 +14,7 @@ export class UserRepository {
     if (usersError) throw usersError;
 
     // Obtener todos los roles
-    const { data: roles, error: rolesError } = await supabase
+    const { data: roles, error: rolesError } = await supabaseAdmin
       .from('user_roles')
       .select('user_id, role');
 
@@ -30,20 +30,21 @@ export class UserRepository {
   // Buscar usuario por ID de tabla users
   async findById(id: string) {
     // Primero obtener el usuario
-    const { data: userData, error: userError } = await supabase
+    const { data: userData, error: userError } = await supabaseAdmin
       .from('users')
       .select('*')
       .eq('id', id)
-      .single();
+      .maybeSingle();
 
     if (userError) throw userError;
+    if (!userData) return null;
 
     // Luego obtener el rol
-    const { data: roleData, error: roleError } = await supabase
+    const { data: roleData, error: roleError } = await supabaseAdmin
       .from('user_roles')
       .select('role')
       .eq('user_id', userData.user_id)
-      .single();
+      .maybeSingle();
 
     if (roleError) {
       console.warn('No role found for user:', userData.user_id);
@@ -58,20 +59,21 @@ export class UserRepository {
   // Buscar usuario por user_id de Supabase Auth
   async findByUserId(userId: string) {
     // Primero obtener el usuario
-    const { data: userData, error: userError } = await supabase
+    const { data: userData, error: userError } = await supabaseAdmin
       .from('users')
       .select('*')
       .eq('user_id', userId)
-      .single();
+      .maybeSingle();
 
     if (userError) throw userError;
+    if (!userData) return null;
 
     // Luego obtener el rol
-    const { data: roleData, error: roleError } = await supabase
+    const { data: roleData, error: roleError } = await supabaseAdmin
       .from('user_roles')
       .select('role')
       .eq('user_id', userId)
-      .single();
+      .maybeSingle();
 
     if (roleError) {
       // Si no hay rol, continuar con rol por defecto
@@ -90,7 +92,7 @@ export class UserRepository {
     phone?: string;
     email?: string;
   }) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('users')
       .update(userData)
       .eq('id', id)
@@ -103,7 +105,7 @@ export class UserRepository {
 
   // Eliminar usuario
   async delete(id: string) {
-    const { error } = await supabase
+    const { error } = await supabaseAdmin
       .from('users')
       .delete()
       .eq('id', id);
@@ -114,7 +116,7 @@ export class UserRepository {
 
   // Actualizar rol del usuario en la tabla user_roles
   async updateRole(userId: string, role: string) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('user_roles')
       .update({ role })
       .eq('user_id', userId)
@@ -127,7 +129,7 @@ export class UserRepository {
 
   // Obtener el rol de un usuario por user_id
   async findRoleByUserId(userId: string) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('user_roles')
       .select('role')
       .eq('user_id', userId)
@@ -147,7 +149,7 @@ export class UserRepository {
     email: string;
     phone: null;
   }) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('users')
       .update(anonymizedData)
       .eq('id', id)
@@ -162,7 +164,7 @@ export class UserRepository {
   
   // 1. Eliminar todas las direcciones del usuario
   async deleteUserAddresses(userId: string) {
-    const { error } = await supabase
+    const { error } = await supabaseAdmin
       .from('addresses')
       .delete()
       .eq('user_id', userId);
@@ -177,7 +179,7 @@ export class UserRepository {
   // 2. Eliminar pagos relacionados con órdenes del usuario
   async deleteUserPayments(userId: string) {
     // Primero obtenemos los IDs de las órdenes del usuario
-    const { data: orders, error: ordersError } = await supabase
+    const { data: orders, error: ordersError } = await supabaseAdmin
       .from('orders')
       .select('id')
       .eq('user_id', userId);
@@ -195,7 +197,7 @@ export class UserRepository {
     // Eliminar pagos para cada orden
     const orderIds = orders.map(order => order.id);
     
-    const { error: paymentsError } = await supabase
+    const { error: paymentsError } = await supabaseAdmin
       .from('payments')
       .delete()
       .in('order_id', orderIds);
@@ -211,7 +213,7 @@ export class UserRepository {
   // 3. Eliminar órdenes y detalles de órdenes del usuario
   async deleteUserOrders(userId: string) {
     // Primero obtenemos los IDs de las órdenes
-    const { data: orders, error: ordersError } = await supabase
+    const { data: orders, error: ordersError } = await supabaseAdmin
       .from('orders')
       .select('id')
       .eq('user_id', userId);
@@ -226,7 +228,7 @@ export class UserRepository {
       const orderIds = orders.map(order => order.id);
       
       // Eliminar detalles de órdenes
-      const { error: orderItemsError } = await supabase
+      const { error: orderItemsError } = await supabaseAdmin
         .from('order_items')
         .delete()
         .in('order_id', orderIds);
@@ -238,7 +240,7 @@ export class UserRepository {
     }
     
     // Eliminar las órdenes
-    const { error } = await supabase
+    const { error } = await supabaseAdmin
       .from('orders')
       .delete()
       .eq('user_id', userId);
@@ -253,7 +255,7 @@ export class UserRepository {
   
   // 4. Eliminar el rol del usuario
   async deleteUserRole(userId: string) {
-    const { error } = await supabase
+    const { error } = await supabaseAdmin
       .from('user_roles')
       .delete()
       .eq('user_id', userId);
@@ -268,7 +270,7 @@ export class UserRepository {
   
   // 5. Eliminar el registro del usuario
   async deleteUserRecord(userId: string) {
-    const { error } = await supabase
+    const { error } = await supabaseAdmin
       .from('users')
       .delete()
       .eq('id', userId);

@@ -24,7 +24,8 @@ export class UserService {
         role: user.user_roles?.[0]?.role || 'customer',
         createdAt: user.created_at
       }));
-    } catch {
+    } catch (error) {
+      console.error('Error en getAllUsers:', error);
       throw new ApiError(500, 'Error al obtener usuarios');
     }
   }
@@ -50,6 +51,7 @@ export class UserService {
       };
     } catch (error) {
       if (error instanceof ApiError) throw error;
+      console.error('Error en getUserById:', error);
       throw new ApiError(500, 'Error al obtener usuario');
     }
   }
@@ -75,6 +77,7 @@ export class UserService {
       };
     } catch (error) {
       if (error instanceof ApiError) throw error;
+      console.error('Error en getUserByAuthId:', error);
       throw new ApiError(500, 'Error al obtener usuario');
     }
   }

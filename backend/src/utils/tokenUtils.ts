@@ -1,4 +1,4 @@
-import { supabase } from '../config/database.js';
+import { supabase, supabaseAdmin } from '../config/database.js';
 
 export const verifyToken = async (token: string) => {
   try {
@@ -15,11 +15,11 @@ export const verifyToken = async (token: string) => {
 };
 
 export const getUserRole = async (userId: string) => {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseAdmin
     .from('user_roles')
     .select('role')
     .eq('user_id', userId)
-    .single();
+    .maybeSingle();
 
   if (error || !data) {
     return 'customer';

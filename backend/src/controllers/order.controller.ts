@@ -1,7 +1,7 @@
 import type { Response } from 'express';
 import type { AuthRequest } from '../middlewares/auth.js';
 import { OrderService } from '../services/order.service.js';
-import { ApiError } from '../middlewares/errorHandler.js';
+import { ApiError, asyncHandler } from '../middlewares/errorHandler.js';
 import { Request } from 'express';
 
 // Controller: Capa que recibe peticiones HTTP de órdenes
@@ -9,17 +9,17 @@ import { Request } from 'express';
 const orderService = new OrderService();
 
 // GET /api/orders - Listar todas las órdenes (solo admin)
-export const getAllOrders = async (req: AuthRequest, res: Response) => {
+export const getAllOrders = asyncHandler<AuthRequest>(async (req, res) => {
   const orders = await orderService.getAllOrders();
 
   res.json({
     success: true,
     data: orders
   });
-};
+});
 
 // GET /api/users/:userId/orders - Listar órdenes de un usuario
-export const getOrdersByUser = async (req: AuthRequest, res: Response) => {
+export const getOrdersByUser = asyncHandler<AuthRequest>(async (req, res) => {
   const { userId } = req.params;
 
   if (!req.user) {
@@ -33,10 +33,10 @@ export const getOrdersByUser = async (req: AuthRequest, res: Response) => {
     success: true,
     data: orders
   });
-};
+});
 
 // GET /api/orders/:id - Obtener orden específica
-export const getOrderById = async (req: AuthRequest, res: Response) => {
+export const getOrderById = asyncHandler<AuthRequest>(async (req, res) => {
   const { id } = req.params;
 
   if (!req.user) {
@@ -50,10 +50,10 @@ export const getOrderById = async (req: AuthRequest, res: Response) => {
     success: true,
     data: order
   });
-};
+});
 
 // POST /api/orders - Crear nueva orden
-export const createOrder = async (req: AuthRequest, res: Response) => {
+export const createOrder = asyncHandler<AuthRequest>(async (req, res) => {
   const { addressId, items } = req.body;
 
   if (!req.user) {
@@ -82,11 +82,11 @@ export const createOrder = async (req: AuthRequest, res: Response) => {
       message: 'Error interno al crear la orden'
     });
   }
-};
+});
 
 // --- MERCADO PAGO INTEGRATION ---
 // POST /api/orders/preference - Crear la preferencia en MercadoPago
-export const createPaymentPreference = async (req: AuthRequest, res: Response) => {
+export const createPaymentPreference = asyncHandler<AuthRequest>(async (req, res) => {
   const { addressId, items } = req.body;
 
   if (!req.user) {
@@ -110,16 +110,15 @@ export const createPaymentPreference = async (req: AuthRequest, res: Response) =
       message: 'Error al generar la preferencia de pago'
     });
   }
-};
+});
 
 // POST /api/orders/webhook - Recibe notificaciones de MP
 export const handlePaymentWebhook = async (req: Request, res: Response) => {
   try {
-    // MP envía topic y id o type y data.id
-    const { type, 'data.id': dataId, topic, id } = req.query;
-
-    const action = type || topic;
-    const paymentId = (dataId || id) as string;
+    // MP puede enviar topic/id o type/data.id tanto por query string como en el body JSON
+    const action = (req.query.type || req.query.topic || req.body?.type || req.body?.topic) as string | undefined;
+    const rawPaymentId = req.query['data.id'] || req.query.id || req.body?.data?.id || req.body?.id;
+    const paymentId = rawPaymentId ? String(rawPaymentId) : undefined;
 
     if (action === 'payment' && paymentId) {
        await orderService.processMercadoPagoWebhook(paymentId);
@@ -152,7 +151,7 @@ export const verifyPayment = async (req: AuthRequest, res: Response) => {
 
 // PUT /api/orders/:id/status - Actualizar estado de orden (admin)
 // PUT /api/orders/:id/cancel - Cancelar orden (usuario o admin)
-export const updateOrderStatus = async (req: AuthRequest, res: Response) => {
+export const updateOrderStatus = asyncHandler<AuthRequest>(async (req, res) => {
   const { id } = req.params;
   // Si la ruta es /cancel, forzar el estado a 'cancelled'
   const isCancelRoute = req.path.endsWith('/cancel');
@@ -187,4 +186,4 @@ export const updateOrderStatus = async (req: AuthRequest, res: Response) => {
     message: isCancelRoute ? 'Orden cancelada correctamente' : result.message,
     data: { status: result.status }
   });
-};
+});

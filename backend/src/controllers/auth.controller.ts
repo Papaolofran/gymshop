@@ -1,9 +1,9 @@
 import type { Response } from 'express';
 import type { AuthRequest } from '../middlewares/auth.js';
-import { supabase } from '../config/database.js';
-import { ApiError } from '../middlewares/errorHandler.js';
+import { supabase, supabaseAdmin } from '../config/database.js';
+import { ApiError, asyncHandler } from '../middlewares/errorHandler.js';
 
-export const verifySession = async (req: AuthRequest, res: Response) => {
+export const verifySession = asyncHandler<AuthRequest>(async (req, res) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -18,17 +18,17 @@ export const verifySession = async (req: AuthRequest, res: Response) => {
     throw new ApiError(401, 'Token inválido o expirado');
   }
 
-  const { data: userData } = await supabase
+  const { data: userData } = await supabaseAdmin
     .from('users')
     .select('id, email, full_name, phone')
     .eq('user_id', user.id)
-    .single();
+    .maybeSingle();
 
-  const { data: roleData } = await supabase
+  const { data: roleData } = await supabaseAdmin
     .from('user_roles')
     .select('role')
     .eq('user_id', user.id)
-    .single();
+    .maybeSingle();
 
   res.json({
     success: true,
@@ -42,4 +42,4 @@ export const verifySession = async (req: AuthRequest, res: Response) => {
       }
     }
   });
-};
+});

@@ -1,11 +1,11 @@
-import { supabase } from '../config/database.js';
+import { supabaseAdmin } from '../config/database.js';
 
 // Repository: Capa de acceso a datos para variantes de productos
 // Las variantes dependen de un producto (relación padre-hijo)
 export class VariantRepository {
   // Obtener todas las variantes de un producto
   async findByProductId(productId: string) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('variants')
       .select('*')
       .eq('product_id', productId);
@@ -16,7 +16,7 @@ export class VariantRepository {
 
   // Obtener una variante específica
   async findById(id: string) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('variants')
       .select('*')
       .eq('id', id)
@@ -37,7 +37,7 @@ export class VariantRepository {
     flavor?: string;
     weight?: string;
   }) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('variants')
       .insert(variantData)
       .select()
@@ -57,7 +57,7 @@ export class VariantRepository {
     flavor?: string;
     weight?: string;
   }) {
-    const { data, error} = await supabase
+    const { data, error} = await supabaseAdmin
       .from('variants')
       .update(variantData)
       .eq('id', id)
@@ -70,7 +70,7 @@ export class VariantRepository {
 
   // Eliminar variante
   async delete(id: string) {
-    const { error } = await supabase
+    const { error } = await supabaseAdmin
       .from('variants')
       .delete()
       .eq('id', id);
@@ -81,7 +81,7 @@ export class VariantRepository {
 
   // Actualizar stock de una variante
   async updateStock(id: string, newStock: number) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('variants')
       .update({ stock: newStock })
       .eq('id', id)

@@ -1,11 +1,11 @@
-import { supabase } from '../config/database.js';
+import { supabaseAdmin } from '../config/database.js';
 
 // Repository: Capa de acceso a datos para productos
 // Ejecuta consultas a la base de datos sin lógica de negocio
 export class ProductRepository {
   // Obtener todos los productos con sus variantes y categoría
   async findAll(limit?: number, offset?: number) {
-    let query = supabase
+    let query = supabaseAdmin
       .from('products')
       .select(`
         *,
@@ -25,7 +25,7 @@ export class ProductRepository {
 
   // Buscar producto por slug
   async findBySlug(slug: string) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('products')
       .select(`
         *,
@@ -41,7 +41,7 @@ export class ProductRepository {
 
   // Buscar producto por ID
   async findById(id: string) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('products')
       .select(`
         *,
@@ -57,7 +57,7 @@ export class ProductRepository {
 
   // Buscar productos por término de búsqueda
   async search(searchTerm: string) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('products')
       .select(`
         *,
@@ -73,7 +73,7 @@ export class ProductRepository {
 
   // Filtrar productos por categoría y/o marca
   async filter(categoryId?: string, brand?: string) {
-    let query = supabase
+    let query = supabaseAdmin
       .from('products')
       .select(`
         *,
@@ -98,7 +98,7 @@ export class ProductRepository {
 
   // Obtener productos destacados
   async findFeatured() {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('products')
       .select(`
         *,
@@ -114,7 +114,7 @@ export class ProductRepository {
 
   // Contar total de productos
   async count() {
-    const { count, error } = await supabase
+    const { count, error } = await supabaseAdmin
       .from('products')
       .select('*', { count: 'exact', head: true });
 
@@ -132,7 +132,7 @@ export class ProductRepository {
     images: string[];
     highlighted?: boolean;
   }) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('products')
       .insert(productData)
       .select()
@@ -152,7 +152,7 @@ export class ProductRepository {
     images?: string[];
     highlighted?: boolean;
   }) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('products')
       .update(productData)
       .eq('id', id)
@@ -166,7 +166,7 @@ export class ProductRepository {
   // Eliminar producto y todas sus variantes
   async delete(id: string) {
     // 1. Primero verificamos si el producto existe
-    const { data: product, error: findError } = await supabase
+    const { data: product, error: findError } = await supabaseAdmin
       .from('products')
       .select('id')
       .eq('id', id)
@@ -185,7 +185,7 @@ export class ProductRepository {
     try {
       // 2. Eliminamos todas las variantes del producto primero
       console.log(`Eliminando variantes del producto ${id}...`);
-      const { error: variantsError } = await supabase
+      const { error: variantsError } = await supabaseAdmin
         .from('variants')
         .delete()
         .eq('product_id', id);
@@ -197,7 +197,7 @@ export class ProductRepository {
 
       // 3. Luego eliminamos el producto
       console.log(`Eliminando producto ${id}...`);
-      const { error: productError } = await supabase
+      const { error: productError } = await supabaseAdmin
         .from('products')
         .delete()
         .eq('id', id);

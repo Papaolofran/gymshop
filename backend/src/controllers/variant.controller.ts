@@ -1,13 +1,13 @@
 import type { Request, Response } from 'express';
 import { VariantService } from '../services/variant.service.js';
-import { ApiError } from '../middlewares/errorHandler.js';
+import { ApiError, asyncHandler } from '../middlewares/errorHandler.js';
 
 // Controller: Capa que recibe peticiones HTTP de variantes
 // Maneja endpoints anidados bajo productos (/api/products/:productId/variants)
 const variantService = new VariantService();
 
 // GET /api/products/:productId/variants - Listar variantes de un producto
-export const getVariantsByProduct = async (req: Request, res: Response) => {
+export const getVariantsByProduct = asyncHandler(async (req, res) => {
   const { productId } = req.params;
 
   const variants = await variantService.getVariantsByProduct(productId);
@@ -16,10 +16,10 @@ export const getVariantsByProduct = async (req: Request, res: Response) => {
     success: true,
     data: variants
   });
-};
+});
 
 // GET /api/products/:productId/variants/:id - Obtener variante específica
-export const getVariantById = async (req: Request, res: Response) => {
+export const getVariantById = asyncHandler(async (req, res) => {
   const { productId, id } = req.params;
 
   const variant = await variantService.getVariantById(id, productId);
@@ -28,10 +28,10 @@ export const getVariantById = async (req: Request, res: Response) => {
     success: true,
     data: variant
   });
-};
+});
 
 // POST /api/products/:productId/variants - Crear variante (solo admin)
-export const createVariant = async (req: Request, res: Response) => {
+export const createVariant = asyncHandler(async (req, res) => {
   const { productId } = req.params;
   const { price, stock, color, colorName, size, flavor, weight } = req.body;
 
@@ -50,10 +50,10 @@ export const createVariant = async (req: Request, res: Response) => {
     message: 'Variante creada correctamente',
     data: variant
   });
-};
+});
 
 // PUT /api/products/:productId/variants/:id - Actualizar variante (solo admin)
-export const updateVariant = async (req: Request, res: Response) => {
+export const updateVariant = asyncHandler(async (req, res) => {
   const { productId, id } = req.params;
   const { price, stock, color, colorName, size, flavor, weight } = req.body;
 
@@ -72,7 +72,7 @@ export const updateVariant = async (req: Request, res: Response) => {
     message: 'Variante actualizada correctamente',
     data: variant
   });
-};
+});
 
 // DELETE /api/products/:productId/variants/:id - Eliminar variante (solo admin)
 export const deleteVariant = async (req: Request, res: Response) => {

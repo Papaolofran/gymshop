@@ -1,11 +1,11 @@
-import { supabase } from '../config/database.js';
+import { supabaseAdmin } from '../config/database.js';
 
 // Repository: Capa de acceso a datos para direcciones de usuario
 // Las direcciones dependen de un usuario (relación padre-hijo)
 export class AddressRepository {
   // Obtener todas las direcciones de un usuario
   async findByUserId(userId: string) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('addresses')
       .select('*')
       .eq('user_id', userId)
@@ -17,7 +17,7 @@ export class AddressRepository {
 
   // Obtener una dirección específica
   async findById(id: string) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('addresses')
       .select('*')
       .eq('id', id)
@@ -37,7 +37,7 @@ export class AddressRepository {
     postal_code: string;
     country: string;
   }) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('addresses')
       .insert(addressData)
       .select()
@@ -56,7 +56,7 @@ export class AddressRepository {
     postal_code?: string;
     country?: string;
   }) {
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('addresses')
       .update(addressData)
       .eq('id', id)
@@ -69,7 +69,7 @@ export class AddressRepository {
 
   // Eliminar dirección
   async delete(id: string) {
-    const { error } = await supabase
+    const { error } = await supabaseAdmin
       .from('addresses')
       .delete()
       .eq('id', id);
@@ -81,7 +81,7 @@ export class AddressRepository {
   // Verificar si una dirección está siendo utilizada por alguna orden
   async findOrdersByAddressId(addressId: string) {
     // Consulta para obtener órdenes que utilizan esta dirección
-    const { data, error } = await supabase
+    const { data, error } = await supabaseAdmin
       .from('orders')
       .select('id')
       .eq('direction_id', addressId);
@@ -94,7 +94,7 @@ export class AddressRepository {
   async copyAddressDataToOrders(addressId: string) {
     try {
       // 1. Obtener la dirección completa
-      const { data: address, error: addressError } = await supabase
+      const { data: address, error: addressError } = await supabaseAdmin
         .from('addresses')
         .select('*')
         .eq('id', addressId)
@@ -104,7 +104,7 @@ export class AddressRepository {
       if (!address) throw new Error('Dirección no encontrada');
       
       // 2. Obtener todos los pedidos que usan esta dirección
-      const { data: orders, error: ordersError } = await supabase
+      const { data: orders, error: ordersError } = await supabaseAdmin
         .from('orders')
         .select('id')
         .eq('direction_id', addressId);
@@ -129,7 +129,7 @@ export class AddressRepository {
       
       // 4. Actualizar cada pedido con los datos de la dirección
       for (const order of orders) {
-        const { error: updateError } = await supabase
+        const { error: updateError } = await supabaseAdmin
           .from('orders')
           .update(addressData)
           .eq('id', order.id);

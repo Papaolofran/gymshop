@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
-import { supabase } from '../config/database.js';
+import { supabase, supabaseAdmin } from '../config/database.js';
 import { ApiError } from './errorHandler.js';
 
 export interface AuthRequest extends Request {
@@ -31,17 +31,17 @@ export const authenticate = async (
       throw new ApiError(401, 'Token inválido o expirado');
     }
 
-    const { data: userData } = await supabase
+    const { data: userData } = await supabaseAdmin
       .from('users')
       .select('id, full_name')
       .eq('user_id', user.id)
-      .single();
+      .maybeSingle();
 
-    const { data: roleData } = await supabase
+    const { data: roleData } = await supabaseAdmin
       .from('user_roles')
       .select('role')
       .eq('user_id', user.id)
-      .single();
+      .maybeSingle();
 
     req.user = {
       id: user.id,

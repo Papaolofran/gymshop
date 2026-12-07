@@ -11,6 +11,10 @@ if (!supabaseUrl || !supabaseKey) {
   throw new Error('Faltan las credenciales de Supabase en las variables de entorno');
 }
 
+if (!process.env.SUPABASE_SERVICE_KEY) {
+  console.warn('⚠️ SUPABASE_SERVICE_KEY no está definida; las consultas con RLS activo podrían fallar.');
+}
+
 // Cliente normal para operaciones regulares
 export const supabase = createClient(supabaseUrl, supabaseKey);
 
