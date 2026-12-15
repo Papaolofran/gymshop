@@ -39,6 +39,6 @@ El sistema cuenta con dos partes desacopladas comunicadas mediante una API REST:
 
 ## 5. Links del Repositorio, Pull Requests y Deploy
 - **Repositorio GitHub:** https://github.com/Papaolofran/gymshop
-- **Pull Requests (Backend / Frontend):** https://github.com/Papaolofran/gymshop/pulls *(agregar links directos a PRs si se trabajó en ramas adicionales)*
+- **Pull Requests (Backend / Frontend):** https://github.com/Papaolofran/gymshop/pulls
 - **Deploy Frontend (Vercel):** https://gymshop-alpha.vercel.app
 - **Deploy Backend (Render):** https://gymshop-backend.onrender.com
