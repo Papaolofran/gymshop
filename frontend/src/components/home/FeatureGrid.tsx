@@ -29,7 +29,7 @@ export const FeatureGrid = () => {
                 </p>
 
                 <p className="text-sm">
-                  Devolución en un plazo de 30 días
+                  Devolución en un plazo de 10 días
                 </p>
               </div>
             </div>

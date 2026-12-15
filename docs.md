@@ -130,7 +130,7 @@ erDiagram
 ## 4. Gestión del Proyecto (Metodología y Seguimiento)
 
 - **Metodología utilizada:** Desarrollo ágil iterativo e incremental (inspirado en Scrum / Kanban) con entregas por hitos versionados en Git (`1.8.0` → `2.6.5`) sobre el repositorio de GitHub.
-- **Herramienta de control de versiones y seguimiento:** GitHub ([github.com/Papaolofran/gymshop](https://github.com/Papaolofran/gymshop)). *(Si utilizan un tablero externo como GitHub Projects o Trello, agregar el link aquí antes de la entrega).*
+- **Herramienta de control de versiones y seguimiento:** GitHub ([github.com/Papaolofran/gymshop](https://github.com/Papaolofran/gymshop)).
 
 ### Registro de Iteraciones / Avances (basado en historial Git)
 
